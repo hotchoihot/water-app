@@ -11,8 +11,22 @@ const praises = [
   "물 마시는 당신, 멋져요 😊",
   "조금만 더 하면 어항 완성! 🔥",
 ];
-// 물고기 종류 (마릴수록 다양하게 등장)
-const fishPool = ["🐟","🐠","🐡","🦐","🦑","🐙","🦀","🐢","🐬","🐳","🐋","🦞"];
+// 물고기 도감 — 누적 마릿수(at)에 도달하면 해금
+const SPECIES = [
+  { emoji: "🐟", at: 0,   name: "송사리" },
+  { emoji: "🐠", at: 5,   name: "열대어" },
+  { emoji: "🐡", at: 10,  name: "복어" },
+  { emoji: "🦐", at: 20,  name: "새우" },
+  { emoji: "🦑", at: 35,  name: "오징어" },
+  { emoji: "🐙", at: 50,  name: "문어" },
+  { emoji: "🦀", at: 70,  name: "게" },
+  { emoji: "🐢", at: 100, name: "거북" },
+  { emoji: "🐬", at: 140, name: "돌고래" },
+  { emoji: "🐳", at: 190, name: "고래" },
+  { emoji: "🐋", at: 250, name: "흰수염고래" },
+  { emoji: "🦞", at: 320, name: "랍스터" },
+];
+const fishPool = SPECIES.map((s) => s.emoji);
 
 // ----- 상태 -----
 function todayKey() {
@@ -26,8 +40,27 @@ function saveSettingsData(s) { localStorage.setItem("water-settings", JSON.strin
 function loadToday() { return JSON.parse(localStorage.getItem(todayKey()) || "[]"); }
 function saveToday(arr) { localStorage.setItem(todayKey(), JSON.stringify(arr)); }
 
+// 평생 누적(영구 컬렉션). 없으면 기존 날짜별 기록을 합산해 초기화.
+function loadCollection() {
+  let c = JSON.parse(localStorage.getItem("water-collection") || "null");
+  if (!c) {
+    let sum = 0;
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith("water-2")) { // water-YYYY-M-D 형태만
+        try { sum += JSON.parse(localStorage.getItem(k)).reduce((a, b) => a + b, 0); } catch {}
+      }
+    }
+    c = { lifetimeMl: sum };
+    localStorage.setItem("water-collection", JSON.stringify(c));
+  }
+  return c;
+}
+function saveCollection() { localStorage.setItem("water-collection", JSON.stringify(collection)); }
+
 let settings = loadSettings();
 let drinks = loadToday();
+let collection = loadCollection();
 
 // ----- DOM -----
 const $ = (id) => document.getElementById(id);
@@ -37,6 +70,17 @@ const praiseEl = $("praise");
 const currentEl = $("currentMl");
 const goalEl = $("goalMl");
 const fishCountEl = $("fishCount");
+const lifeFishEl = $("lifeFish");
+const lifeMlEl = $("lifeMl");
+const nextUnlockEl = $("nextUnlock");
+const dexEl = $("dex");
+
+// 평생 누적으로 모은 물고기 수 / 해금 종 수
+function lifetimeFish() { return Math.floor(collection.lifetimeMl / PER_FISH); }
+function unlockedCount() {
+  const f = lifetimeFish();
+  return SPECIES.filter((s) => f >= s.at).length;
+}
 
 // 결정적 의사난수 (물고기 위치가 리렌더 때마다 안 튀게)
 function rand(seed) {
@@ -79,28 +123,60 @@ function render() {
   if (pct >= 100) praiseEl.textContent = "🎉 어항 완성! 오늘 목표 달성, 정말 잘했어요!";
 }
 
+function renderCollection() {
+  const f = lifetimeFish();
+  lifeFishEl.textContent = f;
+  lifeMlEl.textContent = collection.lifetimeMl;
+
+  // 다음 해금까지 남은 마릿수
+  const next = SPECIES.find((s) => f < s.at);
+  nextUnlockEl.textContent = next ? `${next.emoji} ${next.name} (${next.at - f}마리)` : "전부 해금! 🏆";
+
+  // 도감
+  dexEl.innerHTML = "";
+  SPECIES.forEach((s) => {
+    const cell = document.createElement("div");
+    const unlocked = f >= s.at;
+    cell.className = "dex-cell " + (unlocked ? "unlocked" : "locked");
+    cell.innerHTML = `<span>${unlocked ? s.emoji : "🔒"}</span><small>${unlocked ? s.name : s.at + "마리"}</small>`;
+    dexEl.appendChild(cell);
+  });
+}
+
 function addWater(amount) {
   const before = Math.floor(total() / PER_FISH);
+  const unlockedBefore = unlockedCount();
   drinks.push(amount);
   saveToday(drinks);
+  collection.lifetimeMl += amount;
+  saveCollection();
   render();
+  renderCollection();
   const after = Math.floor(total() / PER_FISH);
   // 새 물고기 등장 시 마지막 물고기 팝
   if (after > before) {
     const last = fishesEl.lastChild;
     if (last) { last.style.transform = "scale(1.6)"; setTimeout(() => (last.style.transform = ""), 250); }
   }
-  if (total() < settings.goal) {
+  // 새 종 해금 알림 (목표 달성 메시지보다 우선)
+  const unlockedAfter = unlockedCount();
+  if (unlockedAfter > unlockedBefore) {
+    const sp = SPECIES[unlockedAfter - 1];
+    praiseEl.textContent = `🎊 새 물고기 해금! ${sp.emoji} ${sp.name} 컬렉션 추가!`;
+  } else if (total() < settings.goal) {
     praiseEl.textContent = praises[Math.floor(Math.random() * praises.length)];
   }
 }
 
 function undo() {
   if (drinks.length === 0) return;
-  drinks.pop();
+  const removed = drinks.pop();
   saveToday(drinks);
+  collection.lifetimeMl = Math.max(0, collection.lifetimeMl - removed);
+  saveCollection();
   praiseEl.textContent = "되돌렸어요. 다시 힘내요!";
   render();
+  renderCollection();
 }
 
 // ----- 이벤트 -----
@@ -108,6 +184,11 @@ document.querySelectorAll(".drink-btn").forEach((btn) => {
   btn.addEventListener("click", () => addWater(Number(btn.dataset.amount)));
 });
 $("undoBtn").addEventListener("click", undo);
+
+// 컬렉션 패널
+const collectionPanel = $("collectionPanel");
+$("collectionBtn").addEventListener("click", () => { renderCollection(); collectionPanel.classList.remove("hidden"); });
+$("closeCollection").addEventListener("click", () => collectionPanel.classList.add("hidden"));
 
 // 설정
 const panel = $("settingsPanel");
@@ -153,4 +234,5 @@ if ("serviceWorker" in navigator) {
 
 // ----- 시작 -----
 render();
+renderCollection();
 setupNotify();

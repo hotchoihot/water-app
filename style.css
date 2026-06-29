@@ -34,6 +34,30 @@ header {
 }
 header h1 { font-size: 1.4rem; }
 .icon-btn { background: none; border: none; font-size: 1.4rem; cursor: pointer; }
+.header-btns { display: flex; gap: 4px; }
+
+/* ===== 컬렉션 도감 ===== */
+.collection-summary { text-align: center; font-size: 1.05rem; font-weight: 700; line-height: 1.6; }
+.collection-summary b { color: var(--blue-deep); font-size: 1.3rem; }
+.muted-line { font-size: .8rem; color: var(--muted); font-weight: 400; }
+.dex {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  max-height: 240px;
+  overflow-y: auto;
+}
+.dex-cell {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 2px;
+  aspect-ratio: 1;
+  border-radius: 12px;
+  background: #eef6fa;
+  font-size: 1.6rem;
+}
+.dex-cell.locked { background: #f1f4f6; filter: grayscale(1); opacity: .65; }
+.dex-cell small { font-size: .62rem; color: var(--muted); font-weight: 600; }
+.dex-cell.unlocked small { color: var(--blue-deep); }
 
 /* ===== 어항 ===== */
 .tank-area { text-align: center; padding: 16px 0 4px; }

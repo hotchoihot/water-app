@@ -12,7 +12,10 @@
   <div class="app">
     <header>
       <h1>🐟 물어항</h1>
-      <button id="settingsBtn" class="icon-btn" aria-label="설정">⚙️</button>
+      <div class="header-btns">
+        <button id="collectionBtn" class="icon-btn" aria-label="컬렉션">🐠</button>
+        <button id="settingsBtn" class="icon-btn" aria-label="설정">⚙️</button>
+      </div>
     </header>
 
     <!-- 어항 -->
@@ -44,6 +47,18 @@
       <button class="drink-btn" data-amount="500">＋ 한 병 <small>500ml</small></button>
       <button id="undoBtn" class="undo-btn">되돌리기</button>
     </section>
+  </div>
+
+  <!-- 컬렉션 패널 -->
+  <div id="collectionPanel" class="panel hidden">
+    <div class="panel-card">
+      <h2>🐠 내 물고기 컬렉션</h2>
+      <p class="collection-summary">지금까지 모은 물고기 <b id="lifeFish">0</b>마리<br>
+        <span class="muted-line">누적 <span id="lifeMl">0</span>ml · 다음 해금까지 <span id="nextUnlock">-</span></span></p>
+      <div id="dex" class="dex"></div>
+      <button id="closeCollection" class="close-btn">닫기</button>
+      <p class="hint">물 200ml 마실 때마다 물고기 1마리가 컬렉션에 영구히 쌓여요. 매일 리셋되지 않아요!</p>
+    </div>
   </div>
 
   <!-- 설정 패널 -->

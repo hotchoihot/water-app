@@ -1,5 +1,5 @@
 // 간단 오프라인 캐시
-const CACHE = "water-v1";
+const CACHE = "water-v2";
 const ASSETS = ["index.html", "style.css", "app.js", "manifest.json"];
 
 self.addEventListener("install", (e) => {
