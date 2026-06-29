@@ -1,0 +1,13 @@
+{
+  "name": "물주기 — 물 마시고 식물 키우기",
+  "short_name": "물주기",
+  "description": "물을 마실 때마다 식물이 자라고 칭찬해주는 감성 물 마시기 앱",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#eaf6fb",
+  "theme_color": "#7ec8e3",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

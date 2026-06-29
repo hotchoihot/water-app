@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#5bb8d4" />
+  <title>물어항 — 물 마시고 어항 채우기</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>🐟 물어항</h1>
+      <button id="settingsBtn" class="icon-btn" aria-label="설정">⚙️</button>
+    </header>
+
+    <!-- 어항 -->
+    <section class="tank-area">
+      <div class="tank">
+        <div id="water" class="water">
+          <div id="fishes" class="fishes"></div>
+          <div class="bubbles">
+            <span></span><span></span><span></span>
+          </div>
+        </div>
+        <div class="sand">🪨🌿🪸🐚🌿</div>
+        <div class="glass-shine"></div>
+      </div>
+      <p id="praise" class="praise">물 한 잔으로 어항을 채워볼까요?</p>
+    </section>
+
+    <!-- 진행률 -->
+    <section class="progress-area">
+      <div class="progress-text">
+        <span id="currentMl">0</span> / <span id="goalMl">2000</span> ml
+        <span id="fishCount" class="fish-count">🐟 0마리</span>
+      </div>
+    </section>
+
+    <!-- 물 추가 버튼 -->
+    <section class="actions">
+      <button class="drink-btn" data-amount="200">＋ 한 잔 <small>200ml</small></button>
+      <button class="drink-btn" data-amount="500">＋ 한 병 <small>500ml</small></button>
+      <button id="undoBtn" class="undo-btn">되돌리기</button>
+    </section>
+  </div>
+
+  <!-- 설정 패널 -->
+  <div id="settingsPanel" class="panel hidden">
+    <div class="panel-card">
+      <h2>설정</h2>
+      <label>하루 목표 (ml)
+        <input type="number" id="goalInput" min="500" max="5000" step="100" />
+      </label>
+      <label class="row">
+        <span>물 마시기 알림</span>
+        <input type="checkbox" id="notifyToggle" />
+      </label>
+      <label>알림 간격 (분)
+        <input type="number" id="intervalInput" min="15" max="240" step="15" />
+      </label>
+      <button id="saveSettings" class="save-btn">저장</button>
+      <button id="closeSettings" class="close-btn">닫기</button>
+      <p class="hint">알림은 이 앱이 열려 있을 때 동작해요. (스토어 버전에서 백그라운드 알림 추가 예정)</p>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
